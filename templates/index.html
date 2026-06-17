@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes & Share Hub</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Background Gradient Grids -->
+    <div class="bg-gradient-glow top-left"></div>
+    <div class="bg-gradient-glow bottom-right"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-logo-section">
+                <div class="logo-wrapper">
+                    <!-- Google BigQuery Hexagonal Styled SVG Logo -->
+                    <svg viewBox="0 0 24 24" class="bq-logo" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L2 7.5V16.5L12 22L22 16.5V7.5L12 2Z" stroke="url(#logo-grad)" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M12 6L5 9.85V14.15L12 18L19 14.15V9.85L12 6Z" fill="url(#logo-grad-inner)"/>
+                        <circle cx="12" cy="12" r="2" fill="#ffffff"/>
+                        <defs>
+                            <linearGradient id="logo-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#4285F4" />
+                                <stop offset="50%" stop-color="#34A853" />
+                                <stop offset="100%" stop-color="#FBBC05" />
+                            </linearGradient>
+                            <linearGradient id="logo-grad-inner" x1="5" y1="6" x2="19" y2="18" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#4285F4" />
+                                <stop offset="100%" stop-color="#EA4335" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="title-wrapper">
+                    <h1>BigQuery <span>Release Notes</span></h1>
+                    <p class="subtitle">Stay updated and share Google Cloud BigQuery developments instantly</p>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <!-- Theme Switcher -->
+                <button id="theme-toggle" class="icon-btn theme-toggle-btn" aria-label="Toggle light/dark theme">
+                    <!-- Moon icon -->
+                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"/></svg>
+                    <!-- Sun icon -->
+                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Control Bar -->
+        <section class="control-bar">
+            <!-- Search -->
+            <div class="search-wrapper">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="search-input" placeholder="Search updates (e.g. Gemini, partition, performance)..." aria-label="Search release notes">
+                <button id="clear-search" class="clear-search-btn" style="display: none;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+
+            <!-- Filters & Refresh Container -->
+            <div class="filter-actions-row">
+                <!-- Filters -->
+                <div class="filters-container" id="filters-container">
+                    <button class="filter-pill active" data-type="all">All</button>
+                    <button class="filter-pill" data-type="Feature">Features</button>
+                    <button class="filter-pill" data-type="Announcement">Announcements</button>
+                    <button class="filter-pill" data-type="Issue">Issues</button>
+                </div>
+
+                <!-- Refresh button with status -->
+                <div class="refresh-section">
+                    <span id="sync-status" class="sync-status">Checking...</span>
+                    <button id="refresh-btn" class="refresh-btn" aria-label="Refresh feeds">
+                        <svg id="refresh-svg" class="refresh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                        </svg>
+                        <span>Refresh</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Overview -->
+        <section class="stats-overview" style="display: none;">
+            <div class="stat-card">
+                <span class="stat-label">Total Updates</span>
+                <span class="stat-val" id="stat-total">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Features</span>
+                <span class="stat-val text-feature" id="stat-features">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Announcements</span>
+                <span class="stat-val text-announcement" id="stat-announcements">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Others</span>
+                <span class="stat-val text-other" id="stat-others">0</span>
+            </div>
+        </section>
+
+        <!-- Content Grid -->
+        <main class="content-grid" id="updates-grid">
+            <!-- Skeleton loaders (Default) -->
+            <div class="skeleton-card">
+                <div class="skeleton-header">
+                    <div class="skeleton-circle"></div>
+                    <div class="skeleton-line-short"></div>
+                </div>
+                <div class="skeleton-body">
+                    <div class="skeleton-line-long"></div>
+                    <div class="skeleton-line-long"></div>
+                    <div class="skeleton-line-medium"></div>
+                </div>
+                <div class="skeleton-footer"></div>
+            </div>
+            <div class="skeleton-card">
+                <div class="skeleton-header">
+                    <div class="skeleton-circle"></div>
+                    <div class="skeleton-line-short"></div>
+                </div>
+                <div class="skeleton-body">
+                    <div class="skeleton-line-long"></div>
+                    <div class="skeleton-line-long"></div>
+                    <div class="skeleton-line-medium"></div>
+                </div>
+                <div class="skeleton-footer"></div>
+            </div>
+            <div class="skeleton-card">
+                <div class="skeleton-header">
+                    <div class="skeleton-circle"></div>
+                    <div class="skeleton-line-short"></div>
+                </div>
+                <div class="skeleton-body">
+                    <div class="skeleton-line-long"></div>
+                    <div class="skeleton-line-long"></div>
+                    <div class="skeleton-line-medium"></div>
+                </div>
+                <div class="skeleton-footer"></div>
+            </div>
+        </main>
+        
+        <!-- Empty/No Results state -->
+        <div id="no-results" class="no-results-state" style="display: none;">
+            <svg class="no-results-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="M21 21l-4.35-4.35"></path>
+                <path d="M8 11h6"></path>
+            </svg>
+            <h3>No release notes match your criteria</h3>
+            <p>Try clearing your search query or choosing another category filter.</p>
+            <button id="reset-filters-btn" class="btn btn-primary">Reset Filters</button>
+        </div>
+    </div>
+
+    <!-- DETAIL MODAL -->
+    <div id="detail-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-container detail-modal-content">
+            <button class="modal-close" id="close-detail-modal" aria-label="Close modal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+            <div class="modal-header">
+                <div class="modal-meta">
+                    <span id="modal-badge" class="badge">Feature</span>
+                    <span id="modal-date" class="modal-date">June 15, 2026</span>
+                </div>
+                <h2 id="modal-title">Release Note Details</h2>
+            </div>
+            <div class="modal-body">
+                <div id="modal-html-content" class="release-note-html">
+                    <!-- Rendered HTML goes here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <a href="#" id="modal-external-link" target="_blank" class="btn btn-secondary">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
+                    <span>View original GCP page</span>
+                </a>
+                <div class="modal-actions-right">
+                    <button id="modal-copy-btn" class="btn btn-outline">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon copy-icon"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 2h6v4H9z"/></svg>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon check-icon" style="display: none;"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span>Copy Text</span>
+                    </button>
+                    <button id="modal-tweet-btn" class="btn btn-primary">
+                        <!-- Custom X Logo SVG -->
+                        <svg class="btn-icon x-logo-svg" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                        </svg>
+                        <span>Compose Tweet</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TWEET COMPOSER MODAL (Mock X interface) -->
+    <div id="tweet-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-container tweet-modal-content">
+            <button class="modal-close" id="close-tweet-modal" aria-label="Close modal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+            <div class="modal-header">
+                <h3 class="composer-title">Compose Post</h3>
+                <span class="x-brand">
+                    <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                </span>
+            </div>
+            
+            <div class="composer-body">
+                <!-- User Profile Column (Mock) -->
+                <div class="composer-avatar-col">
+                    <div class="mock-avatar">BQ</div>
+                </div>
+                <!-- Editor Column -->
+                <div class="composer-editor-col">
+                    <textarea id="tweet-textarea" rows="5" placeholder="What is happening?"></textarea>
+                    
+                    <!-- Link preview card inside tweet mockup -->
+                    <div class="tweet-link-preview">
+                        <div class="preview-domain">cloud.google.com</div>
+                        <div class="preview-title" id="tweet-preview-title">Google Cloud BigQuery Release Notes</div>
+                        <div class="preview-desc" id="tweet-preview-desc">Read details on the official documentation page...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="composer-footer">
+                <div class="composer-tools">
+                    <span class="char-count-label">Character count</span>
+                </div>
+                <div class="composer-actions">
+                    <!-- Progress Circle for character count -->
+                    <div class="progress-ring-container">
+                        <svg class="progress-ring" width="30" height="30">
+                            <circle class="progress-ring-bg" stroke="rgba(255,255,255,0.1)" stroke-width="2" fill="transparent" r="10" cx="15" cy="15"/>
+                            <circle id="progress-ring-circle" class="progress-ring-bar" stroke="#1d9bf0" stroke-width="2" fill="transparent" r="10" cx="15" cy="15"/>
+                        </svg>
+                        <span id="char-counter" class="char-counter">280</span>
+                    </div>
+                    <button id="post-tweet-btn" class="btn btn-primary btn-tweet">
+                        <span>Post to X</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATIONS -->
+    <div id="toast" class="toast" style="display: none;">
+        <span id="toast-message">Copied to clipboard!</span>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
